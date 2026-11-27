@@ -1,0 +1,61 @@
+// Switch provider to "postgresql" and update DATABASE_URL in .env to migrate to PostgreSQL later.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  id        String    @id @default(cuid())
+  name      String    @unique
+  createdAt DateTime  @default(now())
+  products  Product[]
+}
+
+model Product {
+  id            String             @id @default(cuid())
+  sku           String             @unique
+  name          String
+  categoryId    String
+  category      Category           @relation(fields: [categoryId], references: [id])
+  unit          String             @default("ชิ้น")
+  quantity      Int                @default(0)
+  minStockLevel Int                @default(10)
+  location      String?
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  transactions  StockTransaction[]
+
+  @@index([name])
+  @@index([categoryId])
+}
+
+model StockTransaction {
+  id             String   @id @default(cuid())
+  productId      String
+  product        Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  // Valid values: "IN" | "OUT" | "ADJUST" | "IMPORT"
+  type           String
+  quantityChange Int
+  balanceBefore  Int
+  balanceAfter   Int
+  performedBy    String?
+  note           String?
+  referenceNo    String?
+  createdAt      DateTime @default(now())
+
+  @@index([productId])
+  @@index([type])
+  @@index([createdAt])
+}
+
+model WarehouseSetting {
+  id              String   @id @default("default")
+  warehouseName   String   @default("คลังสินค้าหลัก")
+  timezone        String   @default("Asia/Bangkok")
+  defaultMinStock Int      @default(10)
+  updatedAt       DateTime @updatedAt
+}
