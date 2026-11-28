@@ -4,16 +4,19 @@ import { settingsSchema } from "@/lib/validations";
 
 export async function GET() {
   try {
-    const settings = await prisma.warehouseSetting.upsert({
+    let settings = await prisma.warehouseSetting.findUnique({
       where: { id: "default" },
-      update: {},
-      create: {
-        id: "default",
-        warehouseName: "คลังสินค้าหลัก",
-        timezone: "Asia/Bangkok",
-        defaultMinStock: 10,
-      },
     });
+    if (!settings) {
+      settings = await prisma.warehouseSetting.create({
+        data: {
+          id: "default",
+          warehouseName: "คลังสินค้าหลัก",
+          timezone: "Asia/Bangkok",
+          defaultMinStock: 10,
+        },
+      });
+    }
     return NextResponse.json({ settings });
   } catch (error) {
     console.error("GET /api/settings error:", error);

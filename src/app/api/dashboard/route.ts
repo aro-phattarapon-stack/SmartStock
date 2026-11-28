@@ -4,16 +4,19 @@ import { getStartOfTodayInTimezone, getStockStatus } from "@/lib/stock";
 
 export async function GET() {
   try {
-    const setting = await prisma.warehouseSetting.upsert({
+    let setting = await prisma.warehouseSetting.findUnique({
       where: { id: "default" },
-      update: {},
-      create: {
-        id: "default",
-        warehouseName: "คลังสินค้าหลัก",
-        timezone: "Asia/Bangkok",
-        defaultMinStock: 10,
-      },
     });
+    if (!setting) {
+      setting = await prisma.warehouseSetting.create({
+        data: {
+          id: "default",
+          warehouseName: "คลังสินค้าหลัก",
+          timezone: "Asia/Bangkok",
+          defaultMinStock: 10,
+        },
+      });
+    }
 
     const products = await prisma.product.findMany({
       select: {

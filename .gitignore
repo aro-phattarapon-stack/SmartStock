@@ -26,9 +26,10 @@ yarn-error.log*
 .env*.local
 .env
 
-# prisma sqlite db
-/prisma/*.db
+# prisma sqlite journal files (keep dev.db tracked for demo preview)
 /prisma/*.db-journal
+/prisma/*.db-wal
+/prisma/*.db-shm
 
 # typescript
 *.tsbuildinfo
